@@ -1,0 +1,31 @@
+{% comment %}
+  Section: Minimal Footer (Black, Centered Title)
+  - Shopify Online Store 2.0 section
+  - Black background, centered title
+  - Lightweight & accessible; scoped styles per section instance
+
+  Save as: sections/minimal-footer.liquid
+{% endcomment %}
+
+<footer class="minimal-footer" role="contentinfo" aria-label="Site footer">
+  <div class="mf__container">
+    <h2 class="mf__title">{{ section.settings.heading | default: 'my beautiful footer' | escape }}</h2>
+  </div>
+
+  <style>
+    /* Scoped to this section instance */
+    #shopify-section-{{ section.id }} .minimal-footer { background: #000; color: #fff; }
+    #shopify-section-{{ section.id }} .mf__container { max-width: 1200px; margin: 0 auto; padding: 3rem 1rem; text-align: center; }
+    #shopify-section-{{ section.id }} .mf__title { margin: 0; font-size: clamp(1.5rem, 2.5vw, 2.25rem); font-weight: 700; letter-spacing: 0.02em; color: #fff;}
+  </style>
+</footer>
+
+{% schema %}
+{
+  "name": "Custom Footer",
+  "tag": "section",
+  "class": "section",
+  "settings": [{ "type": "text", "id": "heading", "label": "Title", "default": "my beautiful footer" }],
+  "presets": [{ "name": "Custom Footer", "category": "Footer" }]
+}
+{% endschema %}

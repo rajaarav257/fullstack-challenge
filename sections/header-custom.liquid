@@ -1,0 +1,207 @@
+{% comment %}
+  Header (Custom) – full-width, desktop-first
+  - Logo (left)
+  - Nav starts immediately after logo (left/start)
+  - Search icon on far right
+  - No left/right margins on the section
+{% endcomment %}
+
+<section class="fsl-header" role="banner">
+  <div class="fsl-header__inner">
+    {%- comment -%} Left: Logo {%- endcomment -%}
+    <a class="fsl-header__brand" href="{{ routes.root_url }}" aria-label="{{ shop.name }}">
+      {% if section.settings.logo %}
+        <img
+          class="fsl-header__logo"
+          src="{{ section.settings.logo | image_url: width: 240 }}"
+          alt="{{ section.settings.logo.alt | default: shop.name }}"
+          width="{{ section.settings.logo.width }}"
+          height="{{ section.settings.logo.height }}"
+          loading="eager"
+        >
+      {% else %}
+        <span class="fsl-header__brand-text">{{ section.settings.logo_text | default: shop.name }}</span>
+      {% endif %}
+    </a>
+
+    {%- comment -%} Start (left): Navigation from Shopify menu {%- endcomment -%}
+    {%- assign nav_handle = section.settings.menu -%}
+    {%- assign nav = linklists[nav_handle] -%}
+    <nav class="fsl-header__nav" role="navigation" aria-label="Main">
+      <ul class="fsl-nav">
+        {%- if nav and nav.links.size > 0 -%}
+          {%- for link in nav.links -%}
+            <li class="fsl-nav__item">
+              <a
+                href="{{ link.url }}"
+                class="fsl-nav__link{% if link.active or link.current %} is-active{% endif %}"
+              >
+                {{ link.title | upcase }}
+                <span class="fsl-nav__underline" aria-hidden="true"></span>
+              </a>
+            </li>
+          {%- endfor -%}
+        {%- else -%}
+          <li class="fsl-nav__item fsl-nav__item--empty">
+            <a class="fsl-nav__link" href="{{ routes.all_products_collection_url }}">ADD MENU IN CUSTOMIZER</a>
+          </li>
+        {%- endif -%}
+      </ul>
+    </nav>
+
+    {%- comment -%} Right: Search {%- endcomment -%}
+    <div class="fsl-header__actions">
+      <a class="fsl-search" href="{{ routes.search_url }}" aria-label="{{ 'general.search.search' | t }}">
+        <svg
+          class="fsl-search__icon"
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+          <path d="M20 20L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+{% comment %}
+  <style>
+    .section-header-custom {
+      margin-left: 0;
+      margin-right: 0;
+    }
+
+    .fsl-header {
+      background: #fff;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      width: 100%;
+      margin-left: 0;
+      margin-right: 0;
+      /* Container: full width, no page-width constraint */
+    }
+
+    .fsl-header__inner {
+      width: 100%;
+      padding-left: 0;
+      padding-right: 0;
+      /* Layout: logo | nav (grows) | actions (right) */
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 150px;
+      min-height: 72px;
+      padding: 0 5rem;
+    }
+
+    /* Brand */
+    .fsl-header__brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .fsl-header__brand-text {
+      font-weight: 700;
+      font-size: 18px;
+      color: #111;
+    }
+
+    .fsl-header__logo {
+      display: block;
+      height: 28px;
+      width: auto;
+    }
+
+    /* Nav: sits immediately after logo, aligned to start */
+    .fsl-header__nav {
+      justify-self: start;
+    }
+
+    /* Optional: only show on desktop; hide nav on small screens */
+    @media (max-width: 720px) {
+      .fsl-header__nav {
+        display: none;
+      }
+    }
+
+    /* Actions: right edge */
+    .fsl-header__actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Nav list + links */
+    .fsl-nav {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 48px;
+    }
+
+    .fsl-nav__item--empty .fsl-nav__link {
+      opacity: 0.6;
+    }
+
+    .fsl-nav__link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0;
+      text-decoration: none;
+      color: #111;
+      letter-spacing: 0.04em;
+      font-weight: 400;
+      font-size: 14px;
+      font-family: 'Cambay';
+    }
+
+    .fsl-nav__underline {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2px;
+      background: currentColor;
+      opacity: 0;
+      transform: scaleX(0);
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .fsl-nav__link:hover .fsl-nav__underline,
+    .fsl-nav__link.is-active .fsl-nav__underline {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    /* Search link */
+    .fsl-search {
+      color: #111;
+      text-decoration: none;
+      line-height: 0;
+    }
+  </style>
+{% endcomment %}
+
+{% schema %}
+{
+  "name": "Header (Custom)",
+  "class": "section-header-custom",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo" },
+    { "type": "text", "id": "logo_text", "label": "Logo text (fallback)", "default": "FullStack Labs" },
+    { "type": "link_list", "id": "menu", "label": "Navigation menu", "default": "main-menu" }
+  ],
+  "presets": [{ "name": "Header (Custom)" }]
+}
+{% endschema %}

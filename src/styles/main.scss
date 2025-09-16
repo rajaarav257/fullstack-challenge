@@ -1,0 +1,134 @@
+@import "tokens"; // Figma tokens
+
+html {
+  font-family: $font-family-base;
+  color: $color-text;
+  background: $color-bg;
+}
+
+a {
+  color: $color-brand;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+/* Add any global styles / overrides for Dawn here */
+/* Full-bleed section: no side margins/padding from wrappers */
+.section-header-custom{
+  margin-left: 0;
+  margin-right: 0;
+
+
+.fsl-header {
+  background: #fff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  width: 100%;
+    margin-left: 0;
+  margin-right: 0;
+  /* Container: full width, no page-width constraint */
+  &__inner {
+    width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+
+    /* Layout: logo | nav (grows) | actions (right) */
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 150px;
+    min-height: 72px;
+    padding: 0 5rem;
+  }
+
+  /* Brand */
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+
+    &-text {
+      font-weight: 700;
+      font-size: 18px;
+      color: #111;
+    }
+  }
+
+  &__logo {
+    display: block;
+    height: 28px;
+    width: auto;
+  }
+
+  /* Nav: sits immediately after logo, aligned to start */
+  &__nav {
+    justify-self: start;
+
+    /* Optional: only show on desktop; hide nav on small screens */
+    @media (max-width: 720px) {
+      display: none;
+    }
+  }
+
+  /* Actions: right edge */
+  &__actions {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+}
+
+/* Nav list + links */
+.fsl-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 48px;
+
+  &__item--empty .fsl-nav__link {
+    opacity: 0.6;
+  }
+
+  &__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    text-decoration: none;
+    color: #111;
+    letter-spacing: 0.04em;
+    font-weight: 400;
+    font-size: 14px;
+    font-family: "Cambay";
+    .fsl-nav__underline {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2px;
+      background: currentColor;
+      opacity: 0;
+      transform: scaleX(0);
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    &:hover .fsl-nav__underline,
+    &.is-active .fsl-nav__underline {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* Search link */
+.fsl-search {
+  color: #111;
+  text-decoration: none;
+  line-height: 0;
+}
+}

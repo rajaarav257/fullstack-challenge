@@ -1,0 +1,249 @@
+<section
+  id="hero-split-{{ section.id }}"
+  class="hero-split hero-split--{{ section.id }}"
+  role="region"
+  aria-labelledby="hero-split-title-{{ section.id }}"
+  style="--bg: {{ section.settings.bg | default: '#d2b98c' }};"
+>
+  <div class="hero-split__inner">
+    <!-- Left: Image -->
+    <div class="hero-split__media">
+      {% if section.settings.image %}
+        {% assign image = section.settings.image %}
+        <img
+          class="hero-split__img"
+          srcset="
+            {{ image | image_url: width: 400 }} 400w,
+            {{ image | image_url: width: 800 }} 800w,
+            {{ image | image_url: width: 1200 }} 1200w,
+            {{ image | image_url: width: 1600 }} 1600w
+          "
+          sizes="(max-width: 768px) 100vw, 50vw"
+          src="{{ image | image_url: width: 1200 }}"
+          alt="{{ image.alt | default: section.settings.title | escape }}"
+          width="{{ image.width }}"
+          height="{{ image.height }}"
+          loading="lazy"
+        >
+      {% else %}
+        <div class="hero-split__placeholder" aria-hidden="true">
+          {{ 'image' | placeholder_svg_tag }}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right: Content -->
+    <div class="hero-split__content">
+      {% if section.settings.title != blank %}
+        <h2 id="hero-split-title-{{ section.id }}" class="hero-split__title">
+          {{ section.settings.title }}
+        </h2>
+      {% endif %}
+
+      {% if section.settings.subtitle != blank %}
+        <p class="hero-split__subtitle">{{ section.settings.subtitle }}</p>
+      {% endif %}
+
+      {% if section.settings.btn_label != blank and section.settings.btn_link != blank %}
+        <a
+          class="hero-split__btn"
+          href="{{ section.settings.btn_link }}"
+          {% if section.settings.btn_new_tab %}
+            target="_blank" rel="noopener noreferrer"
+          {% endif %}
+          aria-label="{{ section.settings.btn_aria | default: section.settings.btn_label }}"
+        >
+          {{ section.settings.btn_label }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <style>
+    /* ---------- Scoped styles (per-section) ---------- */
+    .hero-split--{{ section.id }} {
+      --bg: {{ section.settings.bg | default: '#d2b98c' }};
+      --text: {{ section.settings.text_color | default: '#111111' }};
+      --max-w: {{ section.settings.max_width | default: 1320 }}px;
+      --gap: {{ section.settings.gap | default: 56 }}px;
+      --padY: {{ section.settings.padding_y | default: 72 }}px;
+      --padX: {{ section.settings.padding_x | default: 28 }}px;
+
+      --title-size: clamp(32px, 5vw, 64px);
+      --title-weight: 400; /* serif-like feel */
+      --subtitle-size: 15px;
+      --subtitle-track: 0.08em;
+
+      --btn-border: 2px;
+      --btn-radius: 4px;
+      --btn-text: {{ section.settings.btn_text_color | default: '#ffffff' }};
+      --btn-border-color: {{ section.settings.btn_border_color | default: '#ffffff' }};
+      --btn-bg-hover: {{ section.settings.btn_bg_hover | default: '#111111' }};
+      --btn-text-hover: {{ section.settings.btn_text_hover | default: '#ffffff' }};
+
+      background: var(--bg);
+      color: var(--text);
+        padding: 0 4rem;
+        padding-bottom: 0;
+    }
+
+    .hero-split--{{ section.id }} .hero-split__inner {
+      display: grid;
+      grid-template-columns:  40% 60%;
+      align-items: center;
+      gap: 35px;
+      margin: 0 auto;
+      padding: 0;
+    }
+
+    /* Media (left) */
+    .hero-split--{{ section.id }} .hero-split__media {
+      position: relative;
+      justify-self: center;
+      padding-top: 4rem;
+    }
+    .hero-split--{{ section.id }} .hero-split__img {
+      display: block;
+      width: 40rem;
+      height: auto;
+    }
+    .hero-split--{{ section.id }} .hero-split__placeholder svg {
+      width: 100%; height: auto; display: block;
+    }
+
+    /* Content (right) */
+    .hero-split--{{ section.id }} .hero-split__content {
+      text-align: left;
+      justify-self: start;
+      max-width: 700px;
+    }
+    .hero-split--{{ section.id }} .hero-split__title {
+      margin: 0 0 10px 0;
+      font-size: var(--title-size);
+      font-weight: var(--title-weight);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+    .hero-split--{{ section.id }} .hero-split__subtitle {
+      margin: 0 0 22px 0;
+      font-size: var(--subtitle-size);
+      letter-spacing: var(--subtitle-track);
+      text-transform: uppercase;
+      opacity: .85;
+    }
+
+    .hero-split--{{ section.id }} .hero-split__btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      text-decoration: none;
+      font-weight: 600;
+      border: var(--btn-border) solid var(--btn-border-color);
+      color: var(--btn-text);
+      background: transparent;
+      border-radius: var(--btn-radius);
+      transition: background-color .15s ease, color .15s ease, transform .15s ease;
+    }
+    .hero-split--{{ section.id }} .hero-split__btn:hover {
+      background: var(--btn-bg-hover);
+      color: var(--btn-text-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Mobile (stack) */
+    @media (max-width: 768px) {
+      .hero-split--{{ section.id }} .hero-split__inner { grid-template-columns: 1fr; }
+      {% if section.settings.reverse_mobile %}
+        .hero-split--{{ section.id }} .hero-split__media { order: 2; }
+        .hero-split--{{ section.id }} .hero-split__content { order: 1; }
+      {% endif %}
+      .hero-split--{{ section.id }} .hero-split__content { text-align: left; }
+    }
+
+    /* Optional: reverse on desktop */
+    {% if section.settings.reverse_desktop %}
+      @media (min-width: 769px) {
+        .hero-split--{{ section.id }} .hero-split__media { order: 2; }
+        .hero-split--{{ section.id }} .hero-split__content { order: 1; }
+      }
+    {% endif %}
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "Header Banner",
+  "tag": "section",
+  "class": "header-banner",
+  "settings": [
+    { "type": "color", "id": "bg", "label": "Background color", "default": "#d2b98c" },
+
+    { "type": "image_picker", "id": "image", "label": "Left image" },
+
+    { "type": "text", "id": "title", "label": "Title", "default": "Elegant Developers" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle (small, uppercase)", "default": "ONLY WORKING AT FSL" },
+
+    { "type": "url", "id": "btn_link", "label": "Button link" },
+    { "type": "text", "id": "btn_label", "label": "Button label", "default": "CONTACT US" },
+    { "type": "checkbox", "id": "btn_new_tab", "label": "Open in new tab" },
+    { "type": "text", "id": "btn_aria", "label": "Button ARIA label (optional)" },
+
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 16,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Column gap",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Horizontal padding",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 960,
+      "max": 1680,
+      "step": 40,
+      "unit": "px",
+      "label": "Max width",
+      "default": 1320
+    },
+
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#111111" },
+    { "type": "color", "id": "btn_border_color", "label": "Button border color", "default": "#ffffff" },
+    { "type": "color", "id": "btn_text_color", "label": "Button text color", "default": "#ffffff" },
+    { "type": "color", "id": "btn_bg_hover", "label": "Button background (hover)", "default": "#111111" },
+    { "type": "color", "id": "btn_text_hover", "label": "Button text (hover)", "default": "#ffffff" },
+
+    {
+      "type": "checkbox",
+      "id": "reverse_desktop",
+      "label": "Reverse order on desktop (image right)",
+      "default": false
+    },
+    { "type": "checkbox", "id": "reverse_mobile", "label": "Reverse order on mobile (content first)", "default": false }
+  ],
+  "presets": [{ "name": "Header Banner", "category": "Hero" }]
+}
+{% endschema %}

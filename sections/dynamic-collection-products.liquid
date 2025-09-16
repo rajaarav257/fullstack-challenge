@@ -1,0 +1,225 @@
+{% comment %}
+  Section: Dynamic Featured Collection
+  - Dynamic title & subtitle
+  - Pull up to 6 products from a chosen collection (configurable limit)
+  - Each section instance is independent on the homepage.
+{% endcomment %}
+
+<section id="dyn-featured-collection-{{ section.id }}" class="dyn-featured-collection">
+  <div class="container">
+    {% if section.settings.heading != blank or section.settings.subheading != blank %}
+      <header class="dyn-featured-collection__header">
+        {% if section.settings.heading != blank %}
+          <h2 class="dyn-featured-collection__title">{{ section.settings.heading | escape }}</h2>
+        {% endif %}
+        {% if section.settings.subheading != blank %}
+          <p class="dyn-featured-collection__subtitle">{{ section.settings.subheading | escape }}</p>
+        {% endif %}
+      </header>
+    {% endif %}
+
+    {% assign limit = section.settings.products_limit | default: 6 %}
+    {% assign selected_collection = collections[section.settings.collection] %}
+
+    {% if selected_collection and selected_collection.products_count > 0 %}
+      <div class="dyn-grid">
+        {% for product in selected_collection.products limit: limit %}
+          <article class="dyn-card">
+            <a class="dyn-card__media" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+              {% if product.featured_image %}
+                <img
+                  src="{{ product.featured_image | image_url: width: 720 }}"
+                  srcset="
+                    {{ product.featured_image | image_url: width: 360 }} 360w,
+                    {{ product.featured_image | image_url: width: 540 }} 540w,
+                    {{ product.featured_image | image_url: width: 720 }} 720w,
+                    {{ product.featured_image | image_url: width: 960 }} 960w
+                  "
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  alt="{{ product.featured_image.alt | escape }}"
+                  loading="lazy"
+                >
+              {% else %}
+                <div class="dyn-card__placeholder" aria-hidden="true">
+                  {{ 'product-1' | placeholder_svg_tag }}
+                </div>
+              {% endif %}
+            </a>
+
+            <div class="dyn-card__body">
+              <div class="dyn-card__row">
+                {% if section.settings.price_position == 'left' %}
+                  <span class="dyn-card__price">{{ product.price | money_with_currency }}</span>
+                  <h3 class="dyn-card__title">
+                    <a href="{{ product.url }}">{{ product.title | escape }}</a>
+                  </h3>
+                {% else %}
+                  <h3 class="dyn-card__title">
+                    <a href="{{ product.url }}">{{ product.title | escape }}</a>
+                  </h3>
+                  <span class="dyn-card__price">{{ product.price | money_with_currency }}</span>
+                {% endif %}
+              </div>
+
+              {% assign feature_tags = product.tags | slice: 0, 3 %}
+              {% if feature_tags.size > 0 %}
+                <ul class="dyn-card__tags" aria-label="Key features">
+                  {% for tag in feature_tags %}
+                    <li class="dyn-card__tag">{{ tag | escape }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="dyn-empty">
+        <p>No products found. Choose a collection in the section settings.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <style>
+    /* Scoped styles for this section instance only */
+    #dyn-featured-collection-{{ section.id }} .container {
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 5rem 15rem;
+    }
+
+    #dyn-featured-collection-{{ section.id }} .dyn-featured-collection__header {
+      text-align: center;
+      margin-bottom: 7rem;
+    }
+
+    #dyn-featured-collection-{{ section.id }} .dyn-featured-collection__title {
+      font-size: 50px;
+      line-height: 100%;
+      margin: 0 0 2rem;
+      font-weight: 400;
+      color:#000000;
+    }
+
+    #dyn-featured-collection-{{ section.id }} .dyn-featured-collection__subtitle {
+      color: #929292;
+      font-size: 26px;
+      font-weight: 400;
+      max-width: 800px;
+      text-align: center;
+      margin: 0 auto;
+      line-height: 100%;
+    }
+
+    #dyn-featured-collection-{{ section.id }} .dyn-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4rem;
+    }
+
+    #dyn-featured-collection-{{ section.id }} .dyn-card {
+      grid-column: span 12;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 0;
+      overflow: hidden;
+      padding: 5px;
+    }
+    @media (min-width: 640px) {
+      #dyn-featured-collection-{{ section.id }} .dyn-card { grid-column: span 6; }
+    }
+    @media (min-width: 1024px) {
+      #dyn-featured-collection-{{ section.id }} .dyn-card { grid-column: span 4; }
+    }
+
+    #dyn-featured-collection-{{ section.id }} .dyn-card__media {
+      display: block;
+      aspect-ratio: 4/3;
+      background: #f6f6f6;
+    }
+
+    #dyn-featured-collection-{{ section.id }} .dyn-card__media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #dyn-featured-collection-{{ section.id }} .dyn-card__body { padding: 0.75rem 0.9rem 1rem; }
+    #dyn-featured-collection-{{ section.id }} .dyn-card__row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    #dyn-featured-collection-{{ section.id }} .dyn-card__title { font-size: 1rem; font-weight: 600; margin: 0; }
+    #dyn-featured-collection-{{ section.id }} .dyn-card__title a { text-decoration: none; color: inherit; }
+    #dyn-featured-collection-{{ section.id }} .dyn-card__price { font-weight: 700; font-size: 0.95rem; color: #1a7f37; white-space: nowrap; }
+
+    #dyn-featured-collection-{{ section.id }} .dyn-card__tags {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0;
+      margin: 0.25rem 0 0;
+    }
+    #dyn-featured-collection-{{ section.id }} .dyn-card__tag {
+      font-size: 0.75rem;
+      line-height: 1;
+      padding: 0.45rem 0.5rem;
+      border-radius: 999px;
+      background: #f0efe9;
+      border: 1px solid #e4e2d9;
+      color: #5c5a4d;
+    }
+
+    #dyn-featured-collection-{{ section.id }} .dyn-empty {
+      text-align: center;
+      color: #6b7280;
+      padding: 1rem 0 2rem;
+    }
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "Dynamic Collection card",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Top Software Engineers" },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "You can allocate in your company our best software engineers to help you develop your applications"
+    },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Max products to show",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "select",
+      "id": "price_position",
+      "label": "Price position",
+      "default": "right",
+      "options": [
+        { "value": "left", "label": "Left of row" },
+        { "value": "right", "label": "Right of row" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Dynamic Collection card", "category": "Products" }]
+}
+{% endschema %}
